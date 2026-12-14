@@ -127,19 +127,27 @@ class CorpusTests(unittest.TestCase):
         digest = auto.publisher.questions_hashes({"version": 1, "entries": [old]})["1"]
         cached = {"source_hash": digest, "translation_version": auto.publisher.TRANSLATION_VERSION}
         overlays = {"data/" + path: {"entries": {"1": cached}} for path in auto.weekly.LOCALES.values()}
+        with sqlite3.connect(self.source) as con:
+            con.executemany("UPDATE topics SET summary_paragraph=? WHERE id=?",
+                            [(old["body"], 1), ("New public summary", 2)])
         source_row = self.con.execute("SELECT * FROM source.topics WHERE id=1").fetchone()
         translated = {"fields": {"title": "Translated title", "body": "Translated summary"}}
         with (patch.object(auto.prepare, "kev_answers", return_value=(source_row, answers())) as kev,
+              patch.object(auto.prepare, "enrich_display", side_effect=lambda display, *_: display) as enrich,
               patch.object(auto.prepare, "translate", return_value={
                   locale: {"entries": {"2": translated}} for locale in auto.weekly.LOCALES
               }) as translate,
               patch.dict(auto.os.environ, {"OPENAI_MODEL": "test-model"})):
             packet = auto.build_update(self.source, snapshot, overlays, work, lambda: None)
-        self.assertEqual([call.args[1] for call in kev.call_args_list], [2, 1])
-        translate.assert_called_once_with(packet["entries"][0], "test-model")
-        self.assertEqual([entry["id"] for entry in packet["entries"]], [2, 1])
-        self.assertTrue(packet["entries"][1]["closed"])
-        self.assertEqual(packet["entries"][1]["source_checked_at"], date)
+        # The weekly rotation offset for this export date puts topic 1 ahead of topic 2.
+        self.assertEqual([call.args[1] for call in kev.call_args_list], [1, 2])
+        enrich.assert_called_once()
+        self.assertEqual(enrich.call_args.args[0], {"title": "New topic", "body": "New public summary"})
+        self.assertEqual([entry["id"] for entry in packet["entries"]], [1, 2])
+        reused, added = packet["entries"]
+        translate.assert_called_once_with(added, "test-model")
+        self.assertTrue(reused["closed"])
+        self.assertEqual(reused["source_checked_at"], date)
         self.assertEqual(packet["locales"]["ja"]["entries"], {"1": cached, "2": translated})
 
     def test_source_is_read_only_results_are_isolated_and_all_languages_are_members(self):
