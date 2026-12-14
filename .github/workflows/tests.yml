@@ -1,0 +1,33 @@
+# Unit tests for the Python pipeline/scripts (unittest) and the site/build JavaScript (node --test).
+# Offline only: no secrets, no network, no models.
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Check required tools
+        run: zstd --version && openssl version && node --version
+      - name: Python tests
+        run: uv run --project pipeline python -m unittest discover -s tests
+      - name: Node tests
+        run: npm test
