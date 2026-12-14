@@ -24,7 +24,7 @@ SOURCE_CODE = re.compile(
     r"\b(?:const|var|let)\s+\w+\s*[:=]|"
     r"\bimport\s+\w+(?:\s+from\s+|\s*;)|"
     r"\b(?:select|insert|update|delete)\s+.+?\b(?:from|into|set|where)\b|"
-    r"(?<!\w)[\w.$]+\s*\([^()\n]*\)|"
+    r"(?<!\w)[\w.$]+\([^()\n]*\)|"
     r":=|=>|[{}]",
     re.IGNORECASE,
 )

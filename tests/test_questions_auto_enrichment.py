@@ -67,6 +67,14 @@ class AutomaticEnrichmentTests(unittest.TestCase):
                 prepare.enrich_display(display, {"thread_raw": ""}, "model")
             complete.assert_not_called()
 
+    def test_prose_parentheses_are_not_source_code(self):
+        for text in ("Language module for 4D source files (.4dm).",
+                     "Costs for Input (No Cache), Output and Cache Write (1h TTL)."):
+            prepare.check_hosted_input(text)
+        for text in ("Calling ALERT(\"x\") fails.", "Use QUERY([Items]; $value) here."):
+            with self.assertRaises(prepare.questions_privacy.ProposalError):
+                prepare.check_hosted_input(text)
+
 
 if __name__ == "__main__":
     unittest.main()
