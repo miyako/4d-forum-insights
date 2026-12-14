@@ -75,6 +75,13 @@ class AutomaticEnrichmentTests(unittest.TestCase):
             with self.assertRaises(prepare.questions_privacy.ProposalError):
                 prepare.check_hosted_input(text)
 
+    def test_prose_sql_words_are_not_source_code(self):
+        prepare.check_hosted_input("Attempting to update the application's UUID prevents the server from starting.")
+        for text in ("SELECT * FROM Items fails.", "select name, price from items", "INSERT INTO Items (ID) VALUES (1)",
+                     "UPDATE Items SET price = 0", "DELETE FROM Items WHERE ID = 1"):
+            with self.assertRaises(prepare.questions_privacy.ProposalError):
+                prepare.check_hosted_input(text)
+
 
 if __name__ == "__main__":
     unittest.main()

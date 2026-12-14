@@ -23,7 +23,10 @@ SOURCE_CODE = re.compile(
     r"\bclass\s+\w+\s*[:({]|"
     r"\b(?:const|var|let)\s+\w+\s*[:=]|"
     r"\bimport\s+\w+(?:\s+from\s+|\s*;)|"
-    r"\b(?:select|insert|update|delete)\s+.+?\b(?:from|into|set|where)\b|"
+    r"\bselect\s+(?:\*|[\w.$\[\]]+(?:\s*,\s*[\w.$\[\]]+)*)\s+from\b|"
+    r"\binsert\s+into\s+[\w.$\[\]]+\s*(?:\(|values\b)|"
+    r"\bupdate\s+[\w.$\[\]]+\s+set\b|"
+    r"\bdelete\s+from\s+[\w.$\[\]]+\s+where\b|"
     r"(?<!\w)[\w.$]+\([^()\n]*\)|"
     r":=|=>|[{}]",
     re.IGNORECASE,
