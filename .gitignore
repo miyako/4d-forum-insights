@@ -16,3 +16,6 @@ __pycache__/
 .DS_Store
 pipeline/logs/
 pipeline/data/
+
+# scratch dir for pipeline/suite verification copies (never committed)
+.ui-test-sandbox/
